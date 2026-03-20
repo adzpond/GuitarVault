@@ -1,0 +1,114 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Brand {
+  id     Int     @id @default(autoincrement())
+  name   String  @unique
+  models Model[]
+}
+
+model Model {
+  id       Int       @id @default(autoincrement())
+  name     String
+  brandId  Int
+  brand    Brand     @relation(fields: [brandId], references: [id])
+  variants Variant[]
+}
+
+model Variant {
+  id          Int     @id @default(autoincrement())
+  name        String
+  description String?
+  startYear   Int?
+  endYear     Int?
+  modelId     Int
+  model       Model   @relation(fields: [modelId], references: [id])
+  colors      VariantColor[]
+  pickups     VariantPickup[]
+}
+
+model Color {
+  id       Int            @id @default(autoincrement())
+  name     String         @unique
+  variants VariantColor[]
+}
+
+model Pickup {
+  id            Int             @id @default(autoincrement())
+  configuration String          @unique
+  variants      VariantPickup[]
+}
+
+model VariantColor {
+  variantId Int
+  colorId   Int
+  variant   Variant @relation(fields: [variantId], references: [id])
+  color     Color   @relation(fields: [colorId], references: [id])
+
+  @@id([variantId, colorId])
+}
+
+model VariantPickup {
+  variantId Int
+  pickupId  Int
+  variant   Variant @relation(fields: [variantId], references: [id])
+  pickup    Pickup  @relation(fields: [pickupId], references: [id])
+
+  @@id([variantId, pickupId])
+}
+
+// Migrated instrument records from the original C# GuitarVault application
+model Guitar {
+  id                  Int     @id @default(autoincrement())
+  brand               String
+  model               String
+  variant             String?
+  colour              String?
+  pickupConfiguration String?
+  serialNumber        String?
+  yearOfManufacture   Int?
+  notes               String?
+  photoPath           String?
+  isFavourite        Boolean  @default(false)
+
+  // Registry Pro
+  valuation           Float?
+  purchasePrice       Float?
+  purchaseDate        DateTime?
+
+  photos              GalleryPhoto[]
+  maintenanceRecords  MaintenanceRecord[]
+
+  createdAt           DateTime @default(now())
+}
+
+model GalleryPhoto {
+  id        Int      @id @default(autoincrement())
+  url       String
+  caption   String?
+  guitarId  Int
+  guitar    Guitar   @relation(fields: [guitarId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+}
+
+model MaintenanceRecord {
+  id        Int      @id @default(autoincrement())
+  date      DateTime @default(now())
+  type      String
+  notes     String?
+  guitarId  Int
+  guitar    Guitar   @relation(fields: [guitarId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+}

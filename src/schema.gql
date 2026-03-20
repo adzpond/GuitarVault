@@ -1,0 +1,131 @@
+# ------------------------------------------------------
+# THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
+# ------------------------------------------------------
+
+type Color {
+  id: Int!
+  name: String!
+}
+
+type Pickup {
+  id: Int!
+  configuration: String!
+}
+
+type Variant {
+  id: Int!
+  name: String!
+  description: String
+  startYear: Int
+  endYear: Int
+  modelId: Int!
+  model: Model!
+  colors: [Color]
+  pickups: [Pickup]
+}
+
+type Model {
+  id: Int!
+  name: String!
+  brandId: Int!
+  brand: Brand!
+  variants: [Variant]
+}
+
+type Brand {
+  id: Int!
+  name: String!
+  models: [Model]
+}
+
+type GalleryPhoto {
+  id: Int!
+  url: String!
+  caption: String
+  guitarId: Int!
+  createdAt: DateTime!
+}
+
+"""
+A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
+"""
+scalar DateTime
+
+type MaintenanceRecord {
+  id: Int!
+  date: DateTime!
+  type: String!
+  notes: String
+  guitarId: Int!
+  createdAt: DateTime!
+}
+
+type Guitar {
+  id: Int!
+  brand: String!
+  model: String!
+  variant: String
+  colour: String
+  pickupConfiguration: String
+  serialNumber: String
+  yearOfManufacture: Int
+  notes: String
+  photoPath: String
+  isFavourite: Boolean!
+  valuation: Float
+  purchasePrice: Float
+  purchaseDate: DateTime
+  photos: [GalleryPhoto!]!
+  maintenanceRecords: [MaintenanceRecord!]!
+  createdAt: DateTime!
+}
+
+type Query {
+  brands: [Brand!]!
+  models: [Model!]!
+  variants: [Variant!]!
+  colors: [Color!]!
+  pickups: [Pickup!]!
+  guitars: [Guitar!]!
+}
+
+type Mutation {
+  updateGuitar(input: UpdateGuitarInput!): Guitar!
+  deleteGuitar(id: Int!): Boolean!
+  createGuitar(input: CreateGuitarInput!): Guitar!
+  addGalleryPhoto(guitarId: Int!, url: String!, caption: String): Guitar!
+  addMaintenanceRecord(guitarId: Int!, type: String!, notes: String, date: DateTime): Guitar!
+}
+
+input UpdateGuitarInput {
+  id: Int!
+  brand: String
+  model: String
+  variant: String
+  colour: String
+  pickupConfiguration: String
+  serialNumber: String
+  yearOfManufacture: Int
+  notes: String
+  photoPath: String
+  isFavourite: Boolean
+  valuation: Float
+  purchasePrice: Float
+  purchaseDate: DateTime
+}
+
+input CreateGuitarInput {
+  brand: String!
+  model: String!
+  variant: String
+  colour: String
+  pickupConfiguration: String
+  serialNumber: String
+  yearOfManufacture: Int
+  notes: String
+  photoPath: String
+  isFavourite: Boolean = false
+  valuation: Float
+  purchasePrice: Float
+  purchaseDate: DateTime
+}
